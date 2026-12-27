@@ -1,0 +1,217 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Named Entity Recognition</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f6f9;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            text-align: center;
+            color: #222;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #777;
+            margin-bottom: 30px;
+        }
+
+        label {
+            font-weight: bold;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 160px;
+            padding: 15px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 15px;
+            resize: vertical;
+            outline: none;
+        }
+
+        textarea:focus {
+            border-color: #2563eb;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .results {
+            margin-top: 35px;
+        }
+
+        .results h2 {
+            margin-bottom: 15px;
+            color: #222;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 13px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #2563eb;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background: #f8fafc;
+        }
+
+        .entity-type {
+            background: #dbeafe;
+            color: #1e40af;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .empty {
+            background: #fff7ed;
+            color: #9a3412;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 15px;
+        }
+
+        @media(max-width: 600px) {
+            .container {
+                padding: 18px;
+            }
+
+            table {
+                font-size: 13px;
+            }
+
+            th, td {
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Named Entity Recognition</h1>
+
+    <p class="subtitle">
+        Extract names, organizations, locations, dates and other entities from text.
+    </p>
+
+    <!-- Input Form -->
+    <form action="/perform_ner" method="POST">
+
+        <label for="ner_text">Enter Your Text Here:</label>
+
+        <textarea
+            id="ner_text"
+            name="ner_text"
+            placeholder="Example: Shubham works at Google in Bangalore..."
+            required>{{ request.form.get('ner_text', '') }}</textarea>
+
+        <button type="submit">Perform NER</button>
+
+    </form>
+
+    <!-- Results Section -->
+    {% if response is defined %}
+
+    <div class="results">
+
+        <h2>Extracted Entities</h2>
+
+        {% if response %}
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Entity</th>
+                    <th>Entity Type</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for entity in response %}
+                <tr>
+                    <td>{{ entity.text }}</td>
+
+                    <td>
+                        <span class="entity-type">
+                            {{ entity.label }}
+                        </span>
+                    </td>
+
+                    <td>{{ entity.description }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        {% else %}
+
+        <div class="empty">
+            No named entities found in the given text.
+        </div>
+
+        {% endif %}
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+</body>
+</html>
